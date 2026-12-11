@@ -1,5 +1,7 @@
 import React, { useEffect, useState, createContext, useContext } from 'react'
 import { api } from './api.js'
+import LandingPage from './pages/Landing.jsx'
+import AuthPage from './pages/Auth.jsx'
 import UploadPage from './pages/Upload.jsx'
 import DashboardPage from './pages/Dashboard.jsx'
 import HistoryPage from './pages/History.jsx'
@@ -24,11 +26,14 @@ const NAV = [
 ]
 
 export default function App() {
-  const [route, setRoute] = useState(() => decodeURIComponent(window.location.hash.replace(/^#\/?/, '')) || 'pitch')
+  const [route, setRoute] = useState(() => decodeURIComponent(window.location.hash.replace(/^#\/?/, '')) || 'landing')
   const [theme, setTheme] = useState(() => localStorage.getItem('ww-theme') || 'light')
   const [billId, setBillId] = useState(() => localStorage.getItem('ww-bill-id') || null)
   const [toast, setToast] = useState(null)
   const [navOpen, setNavOpen] = useState(false)
+  const [user, setUser] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('ww-user') || 'null') } catch { return null }
+  })
 
   // ── Hash routing ──
   useEffect(() => {
@@ -68,6 +73,13 @@ export default function App() {
 
   const navigate = (r) => { window.location.hash = `/${r}`; setNavOpen(false) }
 
+  const signOut = () => {
+    localStorage.removeItem('ww-token')
+    localStorage.removeItem('ww-user')
+    setUser(null)
+    navigate('landing')
+  }
+
   const ctx = {
     navigate,
     billId,
@@ -75,10 +87,16 @@ export default function App() {
     theme,
     toggleTheme: () => setTheme(theme === 'dark' ? 'light' : 'dark'),
     toast: (message, kind = 'ok') => setToast({ message, kind }),
+    user,
+    setUser,
+    signOut,
   }
 
   const page = (() => {
     switch (route.split('?')[0]) {
+      case 'landing':    return <LandingPage />
+      case 'signin':     return <AuthPage mode="signin" />
+      case 'signup':     return <AuthPage mode="signup" />
       case 'pitch':      return <PitchPage />
       case 'upload':     return <UploadPage />
       case 'dashboard':  return <DashboardPage />
@@ -87,12 +105,18 @@ export default function App() {
       case 'appliances': return <AppliancesPage />
       case 'leaderboard': return <LeaderboardPage />
       case 'settings':   return <SettingsPage />
-      default:           return <PitchPage />
+      default:           return <LandingPage />
     }
   })()
 
+  // Landing, sign-in and sign-up are full-screen — no sidebar
+  const isFullScreen = ['landing', 'signin', 'signup'].includes(route.split('?')[0])
+
   return (
     <Ctx.Provider value={ctx}>
+      {isFullScreen ? (
+        <div className="min-h-screen">{page}</div>
+      ) : (
       <div className="min-h-screen flex">
         {/* ── Sidebar ── */}
         <aside
@@ -123,6 +147,27 @@ export default function App() {
             ))}
 
             <div className="mt-auto space-y-2 px-1 pb-1 pt-4">
+              {/* User card */}
+              {user ? (
+                <div className="rounded-2xl border border-eco-500/20 bg-eco-50/60 dark:bg-eco-400/8 px-3 py-3 mb-2">
+                  <div className="flex items-center gap-2">
+                    <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-eco-500 to-tealx-500 text-sm font-bold text-white">
+                      {user.name?.[0]?.toUpperCase() || '?'}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-xs font-bold text-slate-900 dark:text-white truncate">{user.name}</div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{user.email}</div>
+                    </div>
+                  </div>
+                  <button className="mt-2 w-full rounded-xl border border-slate-200/70 dark:border-white/10 py-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10 dark:hover:text-rose-300 transition-colors"
+                    onClick={signOut}>Sign out</button>
+                </div>
+              ) : (
+                <div className="flex gap-2 mb-2">
+                  <button className="btn-ghost flex-1 !text-xs" onClick={() => navigate('signin')}>Sign in</button>
+                  <button className="btn-primary flex-1 !text-xs" onClick={() => navigate('signup')}>Sign up</button>
+                </div>
+              )}
               <button className="btn-ghost w-full justify-center" onClick={ctx.toggleTheme} aria-label="Toggle dark mode">
                 {theme === 'dark' ? '☀️ Light mode' : '🌙 Dark mode'}
               </button>
@@ -159,6 +204,7 @@ export default function App() {
           </div>
         )}
       </div>
+      )}
     </Ctx.Provider>
   )
 }

@@ -23,6 +23,7 @@ from fastapi.staticfiles import StaticFiles
 from db import init_db, UPLOAD_DIR
 from routers import bills, tariffs, appliances, misc
 from routers.extras import router as extras_router
+from routers.auth import router as auth_router
 
 app = FastAPI(title="WattWise", version="1.0.0",
               description="Turn your electricity bill into rupee- and CO2-specific actions.")
@@ -39,6 +40,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(auth_router)
 app.include_router(bills.router)
 app.include_router(tariffs.router)
 app.include_router(appliances.router)

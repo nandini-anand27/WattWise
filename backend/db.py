@@ -18,6 +18,15 @@ for d in (DATA_DIR, UPLOAD_DIR, LOG_DIR):
 DB_PATH = os.environ.get("WATTWISE_DB", os.path.join(DATA_DIR, "wattwise.db"))
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS auth_users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    email TEXT UNIQUE NOT NULL,
+    password_hash TEXT NOT NULL,
+    created_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_auth_email ON auth_users(email);
+
 CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL

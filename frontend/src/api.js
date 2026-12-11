@@ -1,6 +1,15 @@
-// Thin API client. Vite proxies /api and /uploads to the FastAPI backend.
+// Thin API client.
+// In dev, Vite proxies /api to localhost backend.
+// In production (Render), VITE_API_URL is set to the backend service URL.
+const BASE = import.meta.env.VITE_API_URL || ''
+
 async function req(path, options = {}) {
-  const res = await fetch(path, options)
+  // Attach JWT if present
+  const token = localStorage.getItem('ww-token')
+  if (token) {
+    options.headers = { ...(options.headers || {}), Authorization: `Bearer ${token}` }
+  }
+  const res = await fetch(`${BASE}${path}`, options)
   let body = null
   try { body = await res.json() } catch { /* non-JSON error page */ }
   if (!res.ok) {
@@ -18,6 +27,10 @@ const json = (method, payload) => ({
 })
 
 export const api = {
+  // ── Auth ──
+  register: (payload) => req('/api/auth/register', json('POST', payload)),
+  login: (payload) => req('/api/auth/login', json('POST', payload)),
+  me: () => req('/api/auth/me'),
   uploadBill: async (file, onProgressLabel) => {
     onProgressLabel && onProgressLabel('Uploading photo…')
     const form = new FormData()
