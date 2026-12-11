@@ -28,6 +28,9 @@ from routers.auth import router as auth_router
 app = FastAPI(title="WattWise", version="1.0.0",
               description="Turn your electricity bill into rupee- and CO2-specific actions.")
 
+FRONTEND_ORIGINS = os.environ.get("FRONTEND_ORIGINS", "")
+_extra = [u.strip() for u in FRONTEND_ORIGINS.split(",") if u.strip()]
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -35,7 +38,7 @@ app.add_middleware(
         "http://localhost:4173", "http://127.0.0.1:4173",
         "http://localhost:8080", "http://127.0.0.1:8080",
         "http://localhost:8090", "http://127.0.0.1:8090",
-    ],
+    ] + _extra,
     allow_methods=["*"],
     allow_headers=["*"],
 )
