@@ -363,35 +363,56 @@ export default function UploadPage() {
                 <h3 className="font-display font-bold text-slate-800 dark:text-slate-100">Slab / telescopic rates printed on the bill</h3>
                 <button className="btn-ghost !py-1.5" onClick={addSlab}>+ Add slab</button>
               </div>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Leave the last slab's "to units" empty for the open-ended top slab. Empty table → the stored tariff for your utility is used.</p>
-              <div className="mt-3 overflow-x-auto">
-                <table className="w-full min-w-[560px] text-sm">
-                  <thead>
-                    <tr className="text-left text-xs uppercase tracking-wider text-slate-400">
-                      <th className="p-2">From</th><th className="p-2">To</th><th className="p-2">Units charged</th>
-                      <th className="p-2">Rate ₹/unit</th><th className="p-2">Amount ₹</th><th className="p-2" />
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(draft.slabs || []).map((s, i) => (
-                      <tr key={i} className="border-t border-slate-200/70 dark:border-white/10">
-                        {['from_units', 'to_units', 'units_charged', 'rate', 'amount'].map((k) => (
-                          <td key={k} className="p-1">
-                            <input className="input !px-2 !py-1" type="number" step="any" aria-label={`Slab ${i + 1} ${k}`}
-                              value={s[k] ?? ''} onChange={(e) => setSlab(i, k, e.target.value)} />
-                          </td>
-                        ))}
-                        <td className="p-1">
-                          <button className="btn-ghost !px-2 !py-1 text-xs" onClick={() => removeSlab(i)}>✕</button>
-                        </td>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                Leave the last slab's "to units" empty for the open-ended top slab. Empty table → the stored tariff for this utility is used.
+              </p>
+
+              {/* Detect a virtual flat-rate slab (BESCOM-style): one row, from=0, to=null */}
+              {draft.slabs?.length === 1 && draft.slabs[0].from_units == 0 && !draft.slabs[0].to_units ? (
+                <div className="mt-3 rounded-2xl border border-eco-300/40 dark:border-eco-400/20 bg-eco-50/70 dark:bg-eco-400/8 px-4 py-3 text-sm text-slate-600 dark:text-slate-300 flex items-center gap-3">
+                  <span className="text-xl" aria-hidden="true">📊</span>
+                  <div>
+                    <p className="font-semibold text-slate-800 dark:text-slate-100">
+                      Flat-rate tariff detected — ₹{Number(draft.slabs[0].rate || 0).toFixed(2)}/unit
+                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      This bill (BESCOM LT1) uses a single flat rate. No telescopic slab table was printed.
+                      The rate was derived from your energy charges ÷ units. You can add slabs manually if needed.
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="mt-3 overflow-x-auto">
+                  <table className="w-full min-w-[560px] text-sm">
+                    <thead>
+                      <tr className="text-left text-xs uppercase tracking-wider text-slate-400">
+                        <th className="p-2">From units</th><th className="p-2">To units</th><th className="p-2">Units charged</th>
+                        <th className="p-2">Rate ₹/unit</th><th className="p-2">Amount ₹</th><th className="p-2" />
                       </tr>
-                    ))}
-                    {(!draft.slabs || !draft.slabs.length) && (
-                      <tr><td colSpan={6} className="p-3 text-sm text-slate-500 dark:text-slate-400">No slab rows — the stored tariff for this utility will be used.</td></tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody>
+                      {(draft.slabs || []).map((s, i) => (
+                        <tr key={i} className="border-t border-slate-200/70 dark:border-white/10">
+                          {['from_units', 'to_units', 'units_charged', 'rate', 'amount'].map((k) => (
+                            <td key={k} className="p-1">
+                              <input className="input !px-2 !py-1" type="number" step="any" aria-label={`Slab ${i + 1} ${k}`}
+                                value={s[k] ?? ''} onChange={(e) => setSlab(i, k, e.target.value)} />
+                            </td>
+                          ))}
+                          <td className="p-1">
+                            <button className="btn-ghost !px-2 !py-1 text-xs" onClick={() => removeSlab(i)}>✕</button>
+                          </td>
+                        </tr>
+                      ))}
+                      {(!draft.slabs || !draft.slabs.length) && (
+                        <tr><td colSpan={6} className="p-3 text-sm text-slate-500 dark:text-slate-400">
+                          No slab rows — the stored tariff for this utility will be used.
+                        </td></tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           </div>
         </Section>
