@@ -130,8 +130,8 @@ export default function HistoryPage() {
                     <YAxis tick={{ fontSize: 11 }} />
                     <Tooltip contentStyle={{ borderRadius: 12, border: 'none' }} />
                     <Legend wrapperStyle={{ fontSize: 12 }} />
-                    <Area type="monotone" dataKey="units" name="Units (kWh)" stroke="#16a06d" fill="url(#gu)" strokeWidth={2} />
-                    <Area type="monotone" dataKey="co2" name="CO₂ (kg)" stroke="#f59e0b" fill="url(#gc)" strokeWidth={2} />
+                    <Area type="monotone" dataKey="units" name="Units consumed (kWh)" stroke="#16a06d" fill="url(#gu)" strokeWidth={2} />
+                    <Area type="monotone" dataKey="co2" name="CO₂ emitted (kg)" stroke="#f59e0b" fill="url(#gc)" strokeWidth={2} />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>

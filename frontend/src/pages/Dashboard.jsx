@@ -103,12 +103,12 @@ export default function DashboardPage() {
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-eco-500 to-tealx-400">
             ₹<CountUp value={headline.rupees} />
           </span>{' '}
-          and <CountUp value={headline.co2} format={(v) => v.toFixed(1)} /> kg CO₂ every month
+          and save <CountUp value={headline.co2} format={(v) => v.toFixed(1)} /> kg CO₂ every month
         </h1>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Stat icon="💰" label="Rupees / month" value={fmt.rs(headline.rupees)} sub="slab-aware saving from your real units" accent="eco" />
           <Stat icon="⚡" label="Units / month" value={fmt.kwh(headline.kwh)} sub="reduced at the top slab first" accent="amber" />
-          <Stat icon="🌍" label="CO₂ / month" value={fmt.kg(headline.co2)} sub={`at ${data.emission_factor} kg/kWh (India grid avg)`} accent="eco" />
+          <Stat icon="🌍" label="CO₂ avoided / month" value={fmt.kg(headline.co2)} sub={`at ${data.emission_factor} kg/kWh (India grid avg)`} accent="eco" />
           <Stat icon="💵" label="Marginal unit costs" value={fmt.rsExact(sa.marginal_rate)} sub={sa.next_threshold != null ? `${sa.units_to_next_slab} units until the next slab` : 'top slab — every extra unit is the priciest'} accent="sky" />
         </div>
         <div className="mt-6 flex flex-wrap gap-3">
