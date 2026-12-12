@@ -5,8 +5,8 @@ function AnimWord({ word, delay }) {
   const [show, setShow] = useState(false)
   useEffect(() => { const t = setTimeout(() => setShow(true), delay); return () => clearTimeout(t) }, [delay])
   return (
-    <span className={`inline-block transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
-      {word}{' '}
+    <span className={`transition-all duration-700 ${show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+      {word}&nbsp;
     </span>
   )
 }
